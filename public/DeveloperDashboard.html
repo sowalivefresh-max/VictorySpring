@@ -437,6 +437,54 @@
 
         <!-- TAB: Reports -->
         <div class="aa-tab-content" data-group="admin-tabs" data-id="tab-reports">
+          <div class="aa-card mb-4" id="studentReportsCard">
+            <div class="aa-card-header" style="flex-wrap:wrap; gap:10px;">
+              <h3 class="aa-card-title"><i class="fa fa-file-alt text-primary"></i> Student Reports</h3>
+              <div class="d-flex gap-2 flex-wrap align-items-center">
+                <select id="rptClassSelect" class="aa-select" style="width:auto; min-width:170px;" onchange="loadReportStudentsList()">
+                  <option value="">-- Select Class --</option>
+                </select>
+                <select id="rptTermSelect" class="aa-select" style="width:auto; min-width:135px;">
+                  <option value="First Term">First Term</option>
+                  <option value="Second Term">Second Term</option>
+                  <option value="Third Term">Third Term</option>
+                </select>
+                <select id="rptSessionSelect" class="aa-select" style="width:auto; min-width:120px;"></select>
+                <select id="rptTypeSelect" class="aa-select" style="width:auto; min-width:135px;">
+                  <option value="Full Term">Full Term</option>
+                  <option value="Half Term">Half Term</option>
+                </select>
+                <button class="aa-btn aa-btn-info aa-btn-sm" onclick="generateSelectedClassBulkReport()" title="Generate Bulk PDF for Selected Class"><i class="fa fa-file-pdf"></i> Bulk PDF</button>
+              </div>
+            </div>
+            <div class="aa-card-body" style="padding:12px 20px; border-bottom:1px solid var(--aa-gray-100); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div class="aa-search-box" style="max-width:320px; flex:1;">
+                <i class="fa fa-search"></i>
+                <input type="text" id="searchRptStudents" class="aa-input" placeholder="Search by student name or admission no..." oninput="onRptSearchInput()">
+              </div>
+              <span class="text-muted" id="rptStudentsCount" style="font-size:12px;">Select a class or "All Classes" to view reports</span>
+            </div>
+            <div id="rptStudentsPlaceholder" style="padding:28px 20px; text-align:center; color:#64748b; font-size:13px;">
+              Select a class from the dropdown above (or choose <strong>All Classes</strong>) to view individual student report sheets.
+            </div>
+            <div class="aa-card-body" id="rptStudentsTableWrap" style="padding:0; display:none;">
+              <div class="aa-table-wrap">
+                <table class="aa-table" id="rptStudentsTable">
+                  <thead>
+                    <tr>
+                      <th>Adm. No</th>
+                      <th>Student Name</th>
+                      <th>Class</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
           <div class="aa-grid-2">
             <div class="aa-card">
               <div class="aa-card-header"><h3 class="aa-card-title">Teacher Compliance</h3></div>
@@ -1388,6 +1436,43 @@
     </div>
   </div>
 
+  <!-- View Student Report Modal -->
+  <div class="aa-modal-backdrop" id="viewStudentReportModal">
+    <div class="aa-modal">
+      <div class="aa-modal-header">
+        <h5 class="aa-modal-title"><i class="fa fa-file-alt text-primary"></i> View Student Report</h5>
+        <button class="aa-modal-close" onclick="closeModal('viewStudentReportModal')"><i class="fa fa-times"></i></button>
+      </div>
+      <div class="aa-modal-body">
+        <input type="hidden" id="vsrStudentId">
+        <div id="vsrStudentInfo" style="padding:10px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; margin-bottom:14px; font-size:13px;"></div>
+        <div class="aa-form-group">
+          <label class="aa-label">Term</label>
+          <select id="vsrTerm" class="aa-select">
+            <option value="First Term">First Term</option>
+            <option value="Second Term">Second Term</option>
+            <option value="Third Term">Third Term</option>
+          </select>
+        </div>
+        <div class="aa-form-group">
+          <label class="aa-label">Academic Session</label>
+          <select id="vsrSession" class="aa-select"></select>
+        </div>
+        <div class="aa-form-group">
+          <label class="aa-label">Report Type</label>
+          <select id="vsrRptType" class="aa-select">
+            <option value="Full Term">Full Term</option>
+            <option value="Half Term">Half Term</option>
+          </select>
+        </div>
+      </div>
+      <div class="aa-modal-footer">
+        <button class="aa-btn aa-btn-outline" onclick="closeModal('viewStudentReportModal')">Cancel</button>
+        <button class="aa-btn aa-btn-primary" onclick="submitViewReportModal()"><i class="fa fa-eye"></i> View Report</button>
+      </div>
+    </div>
+  </div>
+
   <script src="api.js?v=2"></script>
   <script src="scripts.js?v=1792765000"></script>
   <script>
@@ -1509,6 +1594,23 @@
           chkHtml += '<div><label><input type="checkbox" class="tt-class-chk" value="'+c.className+'"> '+c.className+'</label></div>';
         });
         if (chkHtml) ttGenClasses.innerHTML = chkHtml;
+      }
+      // Also populate the Reports tab class selector (case-insensitively deduplicated)
+      var rptClsSel = document.getElementById('rptClassSelect');
+      if (rptClsSel) {
+        var prevRptVal = rptClsSel.value;
+        var seenRpt = {};
+        var rptOptions = '<option value="">-- Select Class --</option><option value="__ALL__">All Classes</option>';
+        filteredClasses.forEach(function(c) {
+          var cn = (c.className || '').trim();
+          var key = cn.toLowerCase().replace(/[^a-z0-9]/g, '');
+          if (cn && !seenRpt[key]) {
+            seenRpt[key] = true;
+            rptOptions += '<option value="' + AA.escapeHTML(cn) + '">' + AA.escapeHTML(cn) + '</option>';
+          }
+        });
+        rptClsSel.innerHTML = rptOptions;
+        if (prevRptVal) rptClsSel.value = prevRptVal;
       }
       if (typeof populateYearGroupDropdown === 'function') {
         populateYearGroupDropdown('primary');
@@ -1765,6 +1867,7 @@
           var id = r.id || r.iD;
           return '<button class="aa-btn aa-btn-outline aa-btn-xs" title="Edit" onclick="editStudent(\''+id+'\')"><i class="fa fa-edit"></i></button> ' +
                  '<button class="aa-btn aa-btn-success aa-btn-xs" title="Subjects" onclick="manageEnrollment(\''+id+'\', \''+r.fullName+'\')"><i class="fa fa-book"></i></button> ' +
+                 '<button class="aa-btn aa-btn-gold aa-btn-xs" title="View Report" onclick="openViewReportModal(\''+id+'\')"><i class="fa fa-file-alt"></i></button> ' +
                  '<button class="aa-btn aa-btn-info aa-btn-xs" title="Generate ID Card" onclick="generateIDCard(\''+id+'\')"><i class="fa fa-id-card"></i></button> ' +
                  '<button class="aa-btn aa-btn-danger aa-btn-xs" title="Delete" onclick="deleteStudent(\''+id+'\')"><i class="fa fa-trash"></i></button>';
         });
@@ -2458,6 +2561,7 @@
     }
 
     function loadReports() {
+      initStudentReportsControls();
       callServer('adminGetComplianceSummary', [AA.token, AA.settings.current_term, AA.settings.current_session], function(res) {
         var html = '<div style="display:flex; gap:20px; flex-wrap:wrap;">';
         
@@ -2522,6 +2626,210 @@
           document.getElementById('performance-summary').innerHTML = html;
         }, null, true);
       }
+    }
+
+    // --- STUDENT REPORTS VIEWER ---
+    function populateReportSessionDropdown(selectId, preferredSession) {
+      var sel = document.getElementById(selectId);
+      if (!sel) return;
+      var activeSess = currentSession || (AA.settings && AA.settings.current_session) || '2025/2026';
+      var prevVal = sel.value;
+      var parts = String(activeSess).split('/');
+      var y1 = parseInt(parts[0], 10) || new Date().getFullYear();
+      var sessions = [];
+      for (var y = y1 - 2; y <= y1 + 1; y++) {
+        sessions.push(y + '/' + (y + 1));
+      }
+      if (activeSess && sessions.indexOf(activeSess) === -1) sessions.push(activeSess);
+      if (preferredSession && sessions.indexOf(preferredSession) === -1) sessions.push(preferredSession);
+      var target = preferredSession || prevVal || activeSess;
+      sel.innerHTML = sessions.map(function(s) {
+        return '<option value="' + AA.escapeHTML(s) + '"' + (s === target ? ' selected' : '') + '>' + AA.escapeHTML(s) + '</option>';
+      }).join('');
+    }
+
+    function initStudentReportsControls() {
+      var termVal = currentTerm || (AA.settings && AA.settings.current_term) || 'First Term';
+      var sessVal = currentSession || (AA.settings && AA.settings.current_session) || '';
+      var termSel = document.getElementById('rptTermSelect');
+      if (termSel && !termSel.dataset.initialized && termVal) {
+        termSel.value = termVal;
+        termSel.dataset.initialized = '1';
+      }
+      populateReportSessionDropdown('rptSessionSelect', sessVal);
+      if (!globalClasses || globalClasses.length === 0) {
+        callServer('adminGetClasses', [AA.token], function(c) {
+          globalClasses = c || [];
+          populateClassDropdowns();
+          if (document.getElementById('rptClassSelect') && document.getElementById('rptClassSelect').value) {
+            loadReportStudentsList();
+          }
+        });
+      } else {
+        populateClassDropdowns();
+        if (document.getElementById('rptClassSelect') && document.getElementById('rptClassSelect').value) {
+          loadReportStudentsList();
+        }
+      }
+    }
+
+    function onRptSearchInput() {
+      var clsSel = document.getElementById('rptClassSelect');
+      var q = (document.getElementById('searchRptStudents') && document.getElementById('searchRptStudents').value || '').trim();
+      if (clsSel && !clsSel.value && q.length >= 1) {
+        clsSel.value = '__ALL__';
+        loadReportStudentsList();
+        return;
+      }
+      filterTable('searchRptStudents', 'rptStudentsTable');
+    }
+
+    function loadReportStudentsList() {
+      var clsSel = document.getElementById('rptClassSelect');
+      var cls = clsSel ? clsSel.value : '';
+      var placeholder = document.getElementById('rptStudentsPlaceholder');
+      var wrap = document.getElementById('rptStudentsTableWrap');
+      var countEl = document.getElementById('rptStudentsCount');
+      if (!cls) {
+        if (placeholder) placeholder.style.display = 'block';
+        if (wrap) wrap.style.display = 'none';
+        if (countEl) countEl.textContent = 'Select a class or "All Classes" to view reports';
+        return;
+      }
+      if (!globalStudents || globalStudents.length === 0) {
+        callServer('adminGetStudents', [AA.token], function(data) {
+          globalStudents = data || [];
+          renderReportStudentsTable(cls);
+        }, null, true);
+      } else {
+        renderReportStudentsTable(cls);
+      }
+    }
+
+    function renderReportStudentsTable(cls) {
+      var placeholder = document.getElementById('rptStudentsPlaceholder');
+      var wrap = document.getElementById('rptStudentsTableWrap');
+      var countEl = document.getElementById('rptStudentsCount');
+      var normTarget = String(cls || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      var filtered = (globalStudents || []).filter(function(s) {
+        if (cls === '__ALL__') return true;
+        var sc = String(s.className || s.class || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        return sc === normTarget;
+      });
+      filtered.sort(function(a, b) {
+        var diff = getClassSortWeight(a.className || a.class) - getClassSortWeight(b.className || b.class);
+        if (diff !== 0) return diff;
+        return String(a.fullName || '').localeCompare(String(b.fullName || ''));
+      });
+      if (placeholder) placeholder.style.display = 'none';
+      if (wrap) wrap.style.display = 'block';
+      if (countEl) countEl.textContent = filtered.length + ' student' + (filtered.length === 1 ? '' : 's') + (cls === '__ALL__' ? ' (All Classes)' : ' in ' + cls);
+      buildTable('rptStudentsTable', [
+        { key: 'admissionNumber', render: function(r){ return AA.escapeHTML(r.admissionNumber || r.regNo || '-'); } },
+        { key: 'fullName', render: function(r){ return AA.escapeHTML(r.fullName || ''); } },
+        { key: 'className', render: function(r){ return AA.escapeHTML(r.className || r.class || ''); } },
+        { key: 'status', render: function(r){ return formatStatus(r.status); } }
+      ], filtered, function(r) {
+        var id = String(r.id || r.iD || '').replace(/'/g, "\\'");
+        return '<button class="aa-btn aa-btn-gold aa-btn-xs" onclick="viewStudentReportFromTab(\'' + id + '\')"><i class="fa fa-eye"></i> View Report</button>';
+      });
+      var q = document.getElementById('searchRptStudents');
+      if (q && q.value.trim()) {
+        filterTable('searchRptStudents', 'rptStudentsTable');
+      }
+    }
+
+    function viewStudentReportFromTab(sid) {
+      var term = (document.getElementById('rptTermSelect') && document.getElementById('rptTermSelect').value) || currentTerm || (AA.settings && AA.settings.current_term);
+      var sess = (document.getElementById('rptSessionSelect') && document.getElementById('rptSessionSelect').value) || currentSession || (AA.settings && AA.settings.current_session);
+      var rptType = (document.getElementById('rptTypeSelect') && document.getElementById('rptTypeSelect').value) || 'Full Term';
+      viewStudentReport(sid, term, sess, rptType);
+    }
+
+    function openViewReportModal(sid) {
+      var s = (globalStudents || []).find(function(x){ return String(x.id || x.iD) === String(sid); });
+      document.getElementById('vsrStudentId').value = sid;
+      var infoEl = document.getElementById('vsrStudentInfo');
+      if (infoEl) {
+        if (s) {
+          infoEl.innerHTML = '<strong>' + AA.escapeHTML(s.fullName || 'Student') + '</strong>' +
+            (s.className || s.class ? ' &mdash; <span>' + AA.escapeHTML(s.className || s.class) + '</span>' : '') +
+            (s.admissionNumber ? '<div class="text-muted" style="font-size:11px;margin-top:2px;">Adm. No: ' + AA.escapeHTML(s.admissionNumber) + '</div>' : '');
+        } else {
+          infoEl.textContent = 'Student ID: ' + sid;
+        }
+      }
+      var termVal = currentTerm || (AA.settings && AA.settings.current_term) || 'First Term';
+      var sessVal = currentSession || (AA.settings && AA.settings.current_session) || '';
+      var termSel = document.getElementById('vsrTerm');
+      if (termSel && termVal) termSel.value = termVal;
+      populateReportSessionDropdown('vsrSession', sessVal);
+      var typeSel = document.getElementById('vsrRptType');
+      if (typeSel) typeSel.value = 'Full Term';
+      openModal('viewStudentReportModal');
+    }
+
+    function submitViewReportModal() {
+      var sid = document.getElementById('vsrStudentId').value;
+      var term = document.getElementById('vsrTerm').value;
+      var sess = document.getElementById('vsrSession').value;
+      var rptType = document.getElementById('vsrRptType').value || 'Full Term';
+      closeModal('viewStudentReportModal');
+      viewStudentReport(sid, term, sess, rptType);
+    }
+
+    function viewStudentReport(sid, term, sess, rptType) {
+      if (!sid) return showToast('Student not found.', 'error');
+      term = term || currentTerm || (AA.settings && AA.settings.current_term);
+      sess = sess || currentSession || (AA.settings && AA.settings.current_session);
+      rptType = rptType || 'Full Term';
+      if (!term || !sess) return showToast('Academic term or session not loaded.', 'error');
+      var studentObj = (globalStudents || []).find(function(s){ return String(s.id || s.iD) === String(sid); }) || null;
+      var classCount = null;
+      if (studentObj && (studentObj.className || studentObj.class)) {
+        var normCls = String(studentObj.className || studentObj.class).toLowerCase().replace(/[^a-z0-9]/g, '');
+        var matched = (globalStudents || []).filter(function(st) {
+          if (!st || (st.status && st.status !== 'active')) return false;
+          var c = String(st.className || st.class || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+          return c === normCls;
+        });
+        if (matched.length > 0) classCount = matched.length;
+      }
+      callServer('principalGetStudentResultPDF', [AA.token, sid, term, sess, rptType], function(res) {
+        if (res && res.success) {
+          var title = (studentObj && studentObj.fullName ? studentObj.fullName + ' - ' : '') + 'Report Card (' + rptType + ')';
+          openPDFViewer(res.previewUrl, res.downloadUrl, title, {
+            student: studentObj,
+            term: term,
+            session: sess,
+            numberInClass: classCount
+          });
+        } else {
+          showToast((res && res.message) || 'Could not load student report.', 'error');
+        }
+      }, null, true);
+    }
+
+    function generateSelectedClassBulkReport() {
+      var cls = (document.getElementById('rptClassSelect') && document.getElementById('rptClassSelect').value) || '';
+      if (!cls || cls === '__ALL__') {
+        return showToast('Please select a specific class to generate a bulk PDF.', 'warning');
+      }
+      var term = (document.getElementById('rptTermSelect') && document.getElementById('rptTermSelect').value) || currentTerm || (AA.settings && AA.settings.current_term);
+      var sess = (document.getElementById('rptSessionSelect') && document.getElementById('rptSessionSelect').value) || currentSession || (AA.settings && AA.settings.current_session);
+      var rptType = (document.getElementById('rptTypeSelect') && document.getElementById('rptTypeSelect').value) || 'Full Term';
+      if (!term || !sess) return showToast('Session not loaded.', 'error');
+      aaConfirm('Generate ' + rptType + ' bulk results PDF for ' + cls + ' (' + term + ' ' + sess + ')?<br><small class="text-muted">This may take a few moments depending on class size.</small>', function() {
+        showToast('Generating bulk results for ' + cls + '...', 'info');
+        callServer('adminGenerateBulkResult', [AA.token, cls, term, sess, rptType], function(res) {
+          if (res && res.success) {
+            showToast('Bulk results ready!', 'success');
+            openPDFViewer(res.previewUrl, res.downloadUrl, cls + ' - Bulk Results (' + rptType + ')');
+          } else {
+            showToast((res && res.message) || 'Failed to generate results.', 'error');
+          }
+        }, null, true);
+      });
     }
 
     // --- ANALYTICS MODULE ---
