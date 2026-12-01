@@ -64,6 +64,9 @@
 <button class="aa-nav-item" id="nav-grading" onclick="switchTab('admin-tabs', 'tab-grading'); setActiveNav('nav-grading')">
           <i class="fa fa-medal"></i> Grading System
         </button>
+        <button class="aa-nav-item" id="nav-student-reports" onclick="switchTab('admin-tabs', 'tab-student-reports'); setActiveNav('nav-student-reports')">
+          <i class="fa fa-file-signature"></i> Student Reports
+        </button>
         
         <div class="aa-nav-section">Operations</div>
         <button class="aa-nav-item" id="nav-finance" onclick="switchTab('admin-tabs', 'tab-finance'); setActiveNav('nav-finance')">
@@ -121,6 +124,7 @@
                     <div class="aa-tab" data-tab="tab-timetable" data-onload="loadTimetable"></div>
 <div class="aa-tab" data-tab="tab-grading" data-onload="loadGrading"></div>
           <div class="aa-tab" data-tab="tab-analytics" data-onload="loadAnalytics"></div>
+          <div class="aa-tab" data-tab="tab-student-reports" data-onload="loadStudentReportsTab"></div>
           <div class="aa-tab" data-tab="tab-finance" data-onload="loadFinance"></div>
           <div class="aa-tab" data-tab="tab-reports" data-onload="loadReports"></div>
           <div class="aa-tab" data-tab="tab-audit" data-onload="loadAuditLogs"></div>
@@ -435,22 +439,36 @@
           </div>
         </div>
 
-        <!-- TAB: Reports -->
-        <div class="aa-tab-content" data-group="admin-tabs" data-id="tab-reports">
-          <div class="aa-card mb-4" id="studentReportsCard">
+        <!-- TAB: Student Reports -->
+        <div class="aa-tab-content" data-group="admin-tabs" data-id="tab-student-reports">
+          <div class="aa-card mb-4" id="inlineReportViewerCard" style="display:none;">
+            <div class="aa-card-header" style="background:var(--aa-navy); color:#fff; flex-wrap:wrap; gap:10px;">
+              <h3 class="aa-card-title" id="inlineReportTitle" style="color:#fff;"><i class="fa fa-file-pdf"></i> Student Report Card</h3>
+              <div class="d-flex gap-2 flex-wrap">
+                <button class="aa-btn aa-btn-gold aa-btn-sm" onclick="printInlineReport()"><i class="fa fa-print"></i> Print / Save as PDF</button>
+                <button class="aa-btn aa-btn-outline aa-btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.4);" onclick="openInlineReportInNewTab()"><i class="fa fa-external-link-alt"></i> Open in New Tab</button>
+                <button class="aa-btn aa-btn-outline aa-btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.4);" onclick="closeInlineReportViewer()"><i class="fa fa-times"></i> Close Preview</button>
+              </div>
+            </div>
+            <div class="aa-card-body" style="padding:0; background:#f1f5f9;">
+              <iframe id="inlineReportIframe" style="width:100%; height:78vh; min-height:620px; border:none; background:#fff; display:block;"></iframe>
+            </div>
+          </div>
+
+          <div class="aa-card" id="studentReportsCard">
             <div class="aa-card-header" style="flex-wrap:wrap; gap:10px;">
-              <h3 class="aa-card-title"><i class="fa fa-file-alt text-primary"></i> Student Reports</h3>
+              <h3 class="aa-card-title"><i class="fa fa-file-signature text-primary"></i> Student Report Viewer</h3>
               <div class="d-flex gap-2 flex-wrap align-items-center">
                 <select id="rptClassSelect" class="aa-select" style="width:auto; min-width:170px;" onchange="loadReportStudentsList()">
                   <option value="">-- Select Class --</option>
                 </select>
-                <select id="rptTermSelect" class="aa-select" style="width:auto; min-width:135px;">
+                <select id="rptTermSelect" class="aa-select" style="width:auto; min-width:135px;" onchange="onReportFilterChange()">
                   <option value="First Term">First Term</option>
                   <option value="Second Term">Second Term</option>
                   <option value="Third Term">Third Term</option>
                 </select>
-                <select id="rptSessionSelect" class="aa-select" style="width:auto; min-width:120px;"></select>
-                <select id="rptTypeSelect" class="aa-select" style="width:auto; min-width:135px;">
+                <select id="rptSessionSelect" class="aa-select" style="width:auto; min-width:120px;" onchange="onReportFilterChange()"></select>
+                <select id="rptTypeSelect" class="aa-select" style="width:auto; min-width:135px;" onchange="onReportFilterChange()">
                   <option value="Full Term">Full Term</option>
                   <option value="Half Term">Half Term</option>
                 </select>
@@ -484,7 +502,10 @@
               </div>
             </div>
           </div>
+        </div>
 
+        <!-- TAB: Reports -->
+        <div class="aa-tab-content" data-group="admin-tabs" data-id="tab-reports">
           <div class="aa-grid-2">
             <div class="aa-card">
               <div class="aa-card-header"><h3 class="aa-card-title">Teacher Compliance</h3></div>
@@ -1436,43 +1457,6 @@
     </div>
   </div>
 
-  <!-- View Student Report Modal -->
-  <div class="aa-modal-backdrop" id="viewStudentReportModal">
-    <div class="aa-modal">
-      <div class="aa-modal-header">
-        <h5 class="aa-modal-title"><i class="fa fa-file-alt text-primary"></i> View Student Report</h5>
-        <button class="aa-modal-close" onclick="closeModal('viewStudentReportModal')"><i class="fa fa-times"></i></button>
-      </div>
-      <div class="aa-modal-body">
-        <input type="hidden" id="vsrStudentId">
-        <div id="vsrStudentInfo" style="padding:10px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; margin-bottom:14px; font-size:13px;"></div>
-        <div class="aa-form-group">
-          <label class="aa-label">Term</label>
-          <select id="vsrTerm" class="aa-select">
-            <option value="First Term">First Term</option>
-            <option value="Second Term">Second Term</option>
-            <option value="Third Term">Third Term</option>
-          </select>
-        </div>
-        <div class="aa-form-group">
-          <label class="aa-label">Academic Session</label>
-          <select id="vsrSession" class="aa-select"></select>
-        </div>
-        <div class="aa-form-group">
-          <label class="aa-label">Report Type</label>
-          <select id="vsrRptType" class="aa-select">
-            <option value="Full Term">Full Term</option>
-            <option value="Half Term">Half Term</option>
-          </select>
-        </div>
-      </div>
-      <div class="aa-modal-footer">
-        <button class="aa-btn aa-btn-outline" onclick="closeModal('viewStudentReportModal')">Cancel</button>
-        <button class="aa-btn aa-btn-primary" onclick="submitViewReportModal()"><i class="fa fa-eye"></i> View Report</button>
-      </div>
-    </div>
-  </div>
-
   <script src="api.js?v=2"></script>
   <script src="scripts.js?v=1792765000"></script>
   <script>
@@ -1867,7 +1851,7 @@
           var id = r.id || r.iD;
           return '<button class="aa-btn aa-btn-outline aa-btn-xs" title="Edit" onclick="editStudent(\''+id+'\')"><i class="fa fa-edit"></i></button> ' +
                  '<button class="aa-btn aa-btn-success aa-btn-xs" title="Subjects" onclick="manageEnrollment(\''+id+'\', \''+r.fullName+'\')"><i class="fa fa-book"></i></button> ' +
-                 '<button class="aa-btn aa-btn-gold aa-btn-xs" title="View Report" onclick="openViewReportModal(\''+id+'\')"><i class="fa fa-file-alt"></i></button> ' +
+                 '<button class="aa-btn aa-btn-gold aa-btn-xs" title="View Report" onclick="openStudentReportInTab(\''+id+'\')"><i class="fa fa-file-alt"></i></button> ' +
                  '<button class="aa-btn aa-btn-info aa-btn-xs" title="Generate ID Card" onclick="generateIDCard(\''+id+'\')"><i class="fa fa-id-card"></i></button> ' +
                  '<button class="aa-btn aa-btn-danger aa-btn-xs" title="Delete" onclick="deleteStudent(\''+id+'\')"><i class="fa fa-trash"></i></button>';
         });
@@ -2561,7 +2545,6 @@
     }
 
     function loadReports() {
-      initStudentReportsControls();
       callServer('adminGetComplianceSummary', [AA.token, AA.settings.current_term, AA.settings.current_session], function(res) {
         var html = '<div style="display:flex; gap:20px; flex-wrap:wrap;">';
         
@@ -2628,7 +2611,11 @@
       }
     }
 
-    // --- STUDENT REPORTS VIEWER ---
+    // --- STUDENT REPORTS VIEWER TAB ---
+    var _currentInlineReportHTML = '';
+    var _currentInlineReportURL = '';
+    var _activeInlineReportStudentId = null;
+
     function populateReportSessionDropdown(selectId, preferredSession) {
       var sel = document.getElementById(selectId);
       if (!sel) return;
@@ -2648,7 +2635,7 @@
       }).join('');
     }
 
-    function initStudentReportsControls() {
+    function loadStudentReportsTab() {
       var termVal = currentTerm || (AA.settings && AA.settings.current_term) || 'First Term';
       var sessVal = currentSession || (AA.settings && AA.settings.current_session) || '';
       var termSel = document.getElementById('rptTermSelect');
@@ -2670,6 +2657,12 @@
         if (document.getElementById('rptClassSelect') && document.getElementById('rptClassSelect').value) {
           loadReportStudentsList();
         }
+      }
+    }
+
+    function onReportFilterChange() {
+      if (_activeInlineReportStudentId) {
+        viewStudentReportFromTab(_activeInlineReportStudentId);
       }
     }
 
@@ -2746,36 +2739,88 @@
       viewStudentReport(sid, term, sess, rptType);
     }
 
-    function openViewReportModal(sid) {
+    function openStudentReportInTab(sid) {
+      switchTab('admin-tabs', 'tab-student-reports');
+      setActiveNav('nav-student-reports');
       var s = (globalStudents || []).find(function(x){ return String(x.id || x.iD) === String(sid); });
-      document.getElementById('vsrStudentId').value = sid;
-      var infoEl = document.getElementById('vsrStudentInfo');
-      if (infoEl) {
-        if (s) {
-          infoEl.innerHTML = '<strong>' + AA.escapeHTML(s.fullName || 'Student') + '</strong>' +
-            (s.className || s.class ? ' &mdash; <span>' + AA.escapeHTML(s.className || s.class) + '</span>' : '') +
-            (s.admissionNumber ? '<div class="text-muted" style="font-size:11px;margin-top:2px;">Adm. No: ' + AA.escapeHTML(s.admissionNumber) + '</div>' : '');
-        } else {
-          infoEl.textContent = 'Student ID: ' + sid;
+      if (s && (s.className || s.class)) {
+        var rptClsSel = document.getElementById('rptClassSelect');
+        if (rptClsSel) {
+          var norm = String(s.className || s.class).toLowerCase().replace(/[^a-z0-9]/g, '');
+          var matchedOpt = Array.from(rptClsSel.options).find(function(opt) {
+            return opt.value && opt.value !== '__ALL__' && opt.value.toLowerCase().replace(/[^a-z0-9]/g, '') === norm;
+          });
+          if (matchedOpt) {
+            rptClsSel.value = matchedOpt.value;
+            loadReportStudentsList();
+          }
         }
       }
-      var termVal = currentTerm || (AA.settings && AA.settings.current_term) || 'First Term';
-      var sessVal = currentSession || (AA.settings && AA.settings.current_session) || '';
-      var termSel = document.getElementById('vsrTerm');
-      if (termSel && termVal) termSel.value = termVal;
-      populateReportSessionDropdown('vsrSession', sessVal);
-      var typeSel = document.getElementById('vsrRptType');
-      if (typeSel) typeSel.value = 'Full Term';
-      openModal('viewStudentReportModal');
+      viewStudentReportFromTab(sid);
     }
 
-    function submitViewReportModal() {
-      var sid = document.getElementById('vsrStudentId').value;
-      var term = document.getElementById('vsrTerm').value;
-      var sess = document.getElementById('vsrSession').value;
-      var rptType = document.getElementById('vsrRptType').value || 'Full Term';
-      closeModal('viewStudentReportModal');
-      viewStudentReport(sid, term, sess, rptType);
+    function renderInlineReport(previewUrl, title, meta) {
+      var card = document.getElementById('inlineReportViewerCard');
+      var titleEl = document.getElementById('inlineReportTitle');
+      var iframe = document.getElementById('inlineReportIframe');
+      if (!card || !iframe) return;
+      _currentInlineReportURL = previewUrl || '';
+      _currentInlineReportHTML = '';
+      if (typeof previewUrl === 'string' && previewUrl.indexOf('data:text/html') === 0) {
+        try {
+          var raw = previewUrl.split(',').slice(1).join(',');
+          var decoded = decodeURIComponent(raw);
+          var html = (typeof sanitizeReportHTML === 'function') ? sanitizeReportHTML(decoded, meta) : decoded;
+          _currentInlineReportHTML = html;
+          iframe.removeAttribute('src');
+          iframe.srcdoc = html;
+        } catch (e) {
+          iframe.removeAttribute('srcdoc');
+          iframe.src = previewUrl;
+        }
+      } else {
+        iframe.removeAttribute('srcdoc');
+        iframe.src = previewUrl || '';
+      }
+      if (titleEl) titleEl.innerHTML = '<i class="fa fa-file-pdf"></i> ' + AA.escapeHTML(title || 'Student Report Card');
+      card.style.display = 'block';
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function closeInlineReportViewer() {
+      var card = document.getElementById('inlineReportViewerCard');
+      var iframe = document.getElementById('inlineReportIframe');
+      if (card) card.style.display = 'none';
+      if (iframe) { iframe.srcdoc = ''; iframe.removeAttribute('src'); }
+      _currentInlineReportHTML = '';
+      _currentInlineReportURL = '';
+      _activeInlineReportStudentId = null;
+    }
+
+    function printInlineReport() {
+      if (_currentInlineReportHTML) {
+        var win = window.open('', '_blank');
+        if (!win) return showToast('Popup blocked. Please allow popups for this site.', 'error');
+        win.document.open();
+        win.document.write(_currentInlineReportHTML);
+        win.document.close();
+        win.focus();
+        setTimeout(function() { win.print(); }, 400);
+      } else if (_currentInlineReportURL) {
+        window.open(_currentInlineReportURL, '_blank');
+      }
+    }
+
+    function openInlineReportInNewTab() {
+      if (_currentInlineReportHTML) {
+        var win = window.open('', '_blank');
+        if (!win) return showToast('Popup blocked. Please allow popups for this site.', 'error');
+        win.document.open();
+        win.document.write(_currentInlineReportHTML);
+        win.document.close();
+      } else if (_currentInlineReportURL) {
+        window.open(_currentInlineReportURL, '_blank');
+      }
     }
 
     function viewStudentReport(sid, term, sess, rptType) {
@@ -2797,8 +2842,9 @@
       }
       callServer('principalGetStudentResultPDF', [AA.token, sid, term, sess, rptType], function(res) {
         if (res && res.success) {
-          var title = (studentObj && studentObj.fullName ? studentObj.fullName + ' - ' : '') + 'Report Card (' + rptType + ')';
-          openPDFViewer(res.previewUrl, res.downloadUrl, title, {
+          _activeInlineReportStudentId = sid;
+          var title = (studentObj && studentObj.fullName ? studentObj.fullName + ' - ' : '') + term + ' ' + sess + ' (' + rptType + ')';
+          renderInlineReport(res.previewUrl, title, {
             student: studentObj,
             term: term,
             session: sess,
@@ -2823,8 +2869,9 @@
         showToast('Generating bulk results for ' + cls + '...', 'info');
         callServer('adminGenerateBulkResult', [AA.token, cls, term, sess, rptType], function(res) {
           if (res && res.success) {
+            _activeInlineReportStudentId = null;
             showToast('Bulk results ready!', 'success');
-            openPDFViewer(res.previewUrl, res.downloadUrl, cls + ' - Bulk Results (' + rptType + ')');
+            renderInlineReport(res.previewUrl, cls + ' - Bulk Results (' + term + ' ' + sess + ' - ' + rptType + ')');
           } else {
             showToast((res && res.message) || 'Failed to generate results.', 'error');
           }
