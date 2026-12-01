@@ -1,4 +1,4 @@
-const CACHE_NAME = "vs-portal-cache-v1";
+const CACHE_NAME = "vs-portal-cache-v2";
 
 // Install event: skip waiting to activate immediately
 self.addEventListener("install", event => {
