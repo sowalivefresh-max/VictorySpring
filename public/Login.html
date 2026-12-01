@@ -90,6 +90,24 @@ body{font-family:'Inter',sans-serif;min-height:100vh;display:flex;align-items:ce
 .cpw-desc{color:rgba(255,255,255,0.6);font-size:13px;margin-bottom:24px;line-height:1.6;}
 /* Mobile */
 @media(max-width:480px){.login-card{padding:28px 20px;}}
+
+/* Seasonal Christmas Theme Accents */
+.login-wrap{position:relative;z-index:3;}
+#loginSnowCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;}
+.xmas-lights{position:fixed;top:0;left:0;right:0;height:26px;display:flex;justify-content:space-around;align-items:flex-start;pointer-events:none;z-index:2;overflow:hidden;}
+.xmas-wire{position:absolute;top:-14px;left:-2%;width:104%;height:26px;border-bottom:1.5px solid rgba(255,255,255,0.16);border-radius:0 0 50% 50%;}
+.xmas-bulb{width:8px;height:12px;margin-top:8px;border-radius:50% 50% 55% 55%;animation:xmasTwinkle 2.4s ease-in-out infinite;}
+.xmas-bulb.g{background:#ffd166;box-shadow:0 0 10px 2px rgba(255,209,102,0.7);}
+.xmas-bulb.r{background:#ff5c6c;box-shadow:0 0 10px 2px rgba(255,92,108,0.7);animation-delay:.6s;}
+.xmas-bulb.e{background:#3ee09c;box-shadow:0 0 10px 2px rgba(62,224,156,0.7);animation-delay:1.2s;}
+.xmas-bulb.b{background:#8be0ff;box-shadow:0 0 10px 2px rgba(139,224,255,0.7);animation-delay:1.8s;}
+@keyframes xmasTwinkle{0%,100%{opacity:.5;transform:scale(.95);}50%{opacity:1;transform:scale(1.08);}}
+.xmas-ribbon{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:4px 12px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.04em;color:#ffe29a;background:linear-gradient(135deg,rgba(214,54,73,0.24),rgba(244,185,66,0.18));border:1px solid rgba(244,185,66,0.38);}
+.xmas-ribbon i{color:#ff7584;}
+.login-home-row{margin-top:8px;}
+.back-home-link{display:inline-flex;align-items:center;gap:6px;color:rgba(255,255,255,0.72);font-size:12px;font-weight:600;text-decoration:none;transition:color .2s ease;}
+.back-home-link:hover{color:#ffd166;}
+@media(prefers-reduced-motion:reduce){.xmas-bulb{animation:none !important;}}
 </style>
 </head>
 <body>
@@ -98,6 +116,14 @@ body{font-family:'Inter',sans-serif;min-height:100vh;display:flex;align-items:ce
   <div class="orb orb-1"></div>
   <div class="orb orb-2"></div>
   <div class="orb orb-3"></div>
+</div>
+
+<canvas id="loginSnowCanvas" aria-hidden="true"></canvas>
+<div class="xmas-lights" aria-hidden="true">
+  <div class="xmas-wire"></div>
+  <span class="xmas-bulb g"></span><span class="xmas-bulb r"></span><span class="xmas-bulb e"></span><span class="xmas-bulb b"></span>
+  <span class="xmas-bulb g"></span><span class="xmas-bulb r"></span><span class="xmas-bulb e"></span><span class="xmas-bulb b"></span>
+  <span class="xmas-bulb g"></span><span class="xmas-bulb r"></span><span class="xmas-bulb e"></span><span class="xmas-bulb b"></span>
 </div>
 
 <div class="login-wrap">
@@ -111,6 +137,7 @@ body{font-family:'Inter',sans-serif;min-height:100vh;display:flex;align-items:ce
       <div class="login-school-name" id="schoolName">Loading...</div>
       <div class="login-motto" id="schoolMotto">Excellence in Education</div>
       <div class="login-subtitle">School Management Portal</div>
+      <div class="xmas-ribbon"><i class="fa fa-snowflake"></i> Season&rsquo;s Greetings &bull; Merry Christmas</div>
     </div>
 
     <form id="loginForm" onsubmit="return false;">
@@ -169,6 +196,9 @@ body{font-family:'Inter',sans-serif;min-height:100vh;display:flex;align-items:ce
 
     <div class="login-footer">
       &copy; <span id="copyYear"></span> <span id="footerSchoolName">School Portal</span> &bull; Secure Portal
+      <div class="login-home-row">
+        <a href="index.html" class="back-home-link"><i class="fa fa-arrow-left"></i> Back to Portal Home</a>
+      </div>
     </div>
   </div>
 </div>
@@ -425,6 +455,64 @@ function doChangePassword() {
       } else { msg.textContent = res.message || 'Error.'; msg.style.color = '#fca5a5'; msg.style.display = 'block'; }
     }).catch(function() { btn.disabled = false; btn.textContent = 'Set Password & Continue'; msg.textContent = 'Connection error.'; msg.style.color = '#fca5a5'; msg.style.display = 'block'; });
 }
+
+/* Support direct ?tab=student deep-link & subtle festive snowfall */
+(function initChristmasLogin() {
+  try {
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('tab') === 'student' && typeof switchLoginType === 'function') {
+      switchLoginType('student');
+    }
+  } catch (e) {}
+
+  var canvas = document.getElementById('loginSnowCanvas');
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext('2d');
+  var flakes = [];
+  var count = window.innerWidth < 640 ? 28 : 48;
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function makeFlake(top) {
+    var r = 1 + Math.random() * 2.2;
+    return {
+      x: Math.random() * canvas.width,
+      y: top ? -8 : Math.random() * canvas.height,
+      r: r,
+      vy: 0.35 + r * 0.28 + Math.random() * 0.35,
+      vx: (Math.random() - 0.5) * 0.35,
+      phase: Math.random() * Math.PI * 2,
+      alpha: 0.25 + Math.random() * 0.45
+    };
+  }
+
+  resize();
+  for (var i = 0; i < count; i++) flakes.push(makeFlake(false));
+  window.addEventListener('resize', resize);
+
+  function step() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.phase += 0.012;
+      f.y += f.vy;
+      f.x += f.vx + Math.sin(f.phase) * 0.28;
+      if (f.y > canvas.height + 10) flakes[i] = makeFlake(true);
+      else if (f.x > canvas.width + 10) f.x = -6;
+      else if (f.x < -10) f.x = canvas.width + 6;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(240, 248, 255, ' + f.alpha + ')';
+      ctx.fill();
+    }
+    if (!reduced) requestAnimationFrame(step);
+  }
+  step();
+})();
 </script>
 </body>
 </html>

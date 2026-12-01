@@ -1,18 +1,1372 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="manifest" href="manifest.json" />
-    <meta name="theme-color" content="#0a192f" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#071422" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="icon" type="image/png" href="icon.png" />
   <meta charset="UTF-8" />
-  <!-- External scripts -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Victory Spring School &mdash; Merry Christmas &amp; Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <script src="api.js?v=2"></script>
-  <script src="scripts.js?v=1792765000"></script>
-  <meta http-equiv="refresh" content="0; url=Login.html" />
-  <title>Victory Spring N&P School Portal</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-deep: #06111e;
+      --bg-mid: #0c2238;
+      --bg-pine: #092520;
+      --gold: #f4b942;
+      --gold-soft: #ffe29a;
+      --crimson: #d63649;
+      --emerald: #1c8c5e;
+      --ice: #cce8ff;
+      --text-main: #f4f7fb;
+      --text-muted: #b4c6dc;
+      --glass-bg: rgba(13, 29, 48, 0.72);
+      --glass-border: rgba(244, 185, 66, 0.22);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      color: var(--text-main);
+      background:
+        radial-gradient(ellipse at 18% 12%, rgba(28, 140, 94, 0.22) 0%, transparent 50%),
+        radial-gradient(ellipse at 82% 18%, rgba(214, 54, 73, 0.16) 0%, transparent 48%),
+        radial-gradient(ellipse at 50% 90%, rgba(244, 185, 66, 0.12) 0%, transparent 55%),
+        linear-gradient(155deg, var(--bg-deep) 0%, var(--bg-mid) 52%, var(--bg-pine) 100%);
+      overflow-x: hidden;
+      position: relative;
+      line-height: 1.55;
+    }
+
+    /* Ambient aurora orbs */
+    .aurora-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .aurora-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.35;
+      animation: floatOrb 18s ease-in-out infinite;
+    }
+
+    .orb-gold {
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(244, 185, 66, 0.45), transparent 70%);
+      top: -110px;
+      right: -80px;
+      animation-delay: 0s;
+    }
+
+    .orb-crimson {
+      width: 360px;
+      height: 360px;
+      background: radial-gradient(circle, rgba(214, 54, 73, 0.4), transparent 70%);
+      bottom: 8%;
+      left: -100px;
+      animation-delay: -6s;
+    }
+
+    .orb-emerald {
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, rgba(28, 140, 94, 0.42), transparent 70%);
+      top: 42%;
+      right: 12%;
+      animation-delay: -11s;
+    }
+
+    @keyframes floatOrb {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(24px, -28px) scale(1.06); }
+      66% { transform: translate(-20px, 18px) scale(0.95); }
+    }
+
+    /* Night sky twinkling stars */
+    .starfield {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .sky-star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: #fff8e6;
+      box-shadow: 0 0 8px rgba(255, 232, 168, 0.85);
+      animation: twinkleStar 3.6s ease-in-out infinite;
+    }
+
+    @keyframes twinkleStar {
+      0%, 100% { opacity: 0.25; transform: scale(0.85); }
+      50% { opacity: 0.95; transform: scale(1.25); }
+    }
+
+    /* Falling Snow Canvas */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Top Christmas Fairy Lights Garland */
+    .lights-bar {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      height: 36px;
+      overflow: hidden;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 0 8px;
+      pointer-events: none;
+    }
+
+    .lights-wire {
+      position: absolute;
+      top: -12px;
+      left: -2%;
+      width: 104%;
+      height: 28px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 0 0 50% 50%;
+    }
+
+    .bulb-unit {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 6px;
+      flex: 1;
+      max-width: 68px;
+    }
+
+    .bulb-cap {
+      width: 7px;
+      height: 5px;
+      background: #2c3e50;
+      border-radius: 2px 2px 0 0;
+    }
+
+    .bulb-glow {
+      width: 10px;
+      height: 15px;
+      border-radius: 50% 50% 55% 55%;
+      animation: bulbPulse 2.4s ease-in-out infinite;
+    }
+
+    .bulb-gold {
+      background: #ffd166;
+      box-shadow: 0 0 12px 3px rgba(255, 209, 102, 0.75);
+      animation-delay: 0s;
+    }
+
+    .bulb-red {
+      background: #ff5c6c;
+      box-shadow: 0 0 12px 3px rgba(255, 92, 108, 0.75);
+      animation-delay: 0.6s;
+    }
+
+    .bulb-green {
+      background: #3ee09c;
+      box-shadow: 0 0 12px 3px rgba(62, 224, 156, 0.75);
+      animation-delay: 1.2s;
+    }
+
+    .bulb-ice {
+      background: #8be0ff;
+      box-shadow: 0 0 12px 3px rgba(139, 224, 255, 0.75);
+      animation-delay: 1.8s;
+    }
+
+    @keyframes bulbPulse {
+      0%, 100% { opacity: 0.52; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.08); }
+    }
+
+    /* Main Content Wrapper */
+    .page-shell {
+      position: relative;
+      z-index: 4;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 8px 24px 48px;
+    }
+
+    /* Header Navbar */
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 20px;
+      margin-bottom: 34px;
+      border-radius: 18px;
+      background: rgba(11, 25, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+      animation: fadeSlideDown 0.7s ease-out both;
+    }
+
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .brand-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+      min-width: 0;
+    }
+
+    .brand-crest {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.96);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(244, 185, 66, 0.28);
+      border: 1px solid rgba(244, 185, 66, 0.45);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .brand-crest img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .brand-meta {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--gold-soft);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ice);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .nav-pill i {
+      color: var(--gold);
+    }
+
+    .nav-login-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      color: #091726;
+      background: linear-gradient(135deg, #ffd166 0%, #f4b942 100%);
+      box-shadow: 0 6px 20px rgba(244, 185, 66, 0.34);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .nav-login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(244, 185, 66, 0.48);
+    }
+
+    /* Hero Section */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 36px;
+      align-items: center;
+      margin-bottom: 44px;
+    }
+
+    .hero-copy {
+      animation: fadeUp 0.8s ease-out 0.1s both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .season-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 15px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(214, 54, 73, 0.26), rgba(244, 185, 66, 0.2));
+      border: 1px solid rgba(244, 185, 66, 0.42);
+      color: var(--gold-soft);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 18px rgba(214, 54, 73, 0.18);
+    }
+
+    .season-badge i {
+      color: #ff7584;
+      animation: gentleSpin 8s linear infinite;
+    }
+
+    @keyframes gentleSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .hero-headline {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2.2rem, 4.4vw, 3.65rem);
+      font-weight: 700;
+      line-height: 1.12;
+      color: #ffffff;
+      margin-bottom: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .shimmer-gold {
+      background: linear-gradient(90deg, #ffe29a 0%, #f4b942 35%, #fff6d6 50%, #f4b942 65%, #ffe29a 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmerText 5.5s linear infinite;
+    }
+
+    @keyframes shimmerText {
+      to { background-position: 220% center; }
+    }
+
+    .school-motto-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #8ee0ba;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .hero-desc {
+      font-size: 15.5px;
+      color: var(--text-muted);
+      max-width: 560px;
+      margin-bottom: 26px;
+    }
+
+    /* CTA Row */
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .btn-cta-primary,
+    .btn-cta-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 24px;
+      border-radius: 13px;
+      font-size: 14.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    }
+
+    .btn-cta-primary {
+      color: #091726;
+      background: linear-gradient(135deg, #ffe08a 0%, #f4b942 65%, #e59a24 100%);
+      box-shadow: 0 10px 28px rgba(244, 185, 66, 0.35);
+    }
+
+    .btn-cta-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(244, 185, 66, 0.5);
+    }
+
+    .btn-cta-secondary {
+      color: #f4f7fb;
+      background: rgba(28, 140, 94, 0.22);
+      border: 1px solid rgba(93, 224, 166, 0.38);
+      backdrop-filter: blur(10px);
+    }
+
+    .btn-cta-secondary:hover {
+      transform: translateY(-2px);
+      background: rgba(28, 140, 94, 0.36);
+      box-shadow: 0 10px 26px rgba(28, 140, 94, 0.26);
+    }
+
+    /* Christmas Countdown Widget */
+    .countdown-wrap {
+      background: rgba(10, 24, 41, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 10px;
+      backdrop-filter: blur(14px);
+      max-width: 100%;
+    }
+
+    .countdown-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-soft);
+    }
+
+    .countdown-boxes {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cd-box {
+      min-width: 64px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(244, 185, 66, 0.2);
+      text-align: center;
+    }
+
+    .cd-num {
+      display: block;
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cd-unit {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 2px;
+    }
+
+    .cd-message {
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffe29a;
+    }
+
+    /* Right Hero Scene Card */
+    .scene-card {
+      position: relative;
+      border-radius: 24px;
+      padding: 24px 22px 20px;
+      background:
+        radial-gradient(circle at 50% 28%, rgba(244, 185, 66, 0.14), transparent 58%),
+        linear-gradient(165deg, rgba(16, 37, 60, 0.85) 0%, rgba(9, 27, 36, 0.92) 100%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(18px);
+      overflow: hidden;
+      animation: fadeUp 0.9s ease-out 0.22s both;
+    }
+
+    .scene-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .scene-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #ffe29a;
+      background: rgba(244, 185, 66, 0.14);
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 185, 66, 0.28);
+    }
+
+    .scene-crest-mini {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 4px;
+      border: 2px solid rgba(244, 185, 66, 0.7);
+      box-shadow: 0 0 18px rgba(244, 185, 66, 0.35);
+      overflow: hidden;
+    }
+
+    .scene-crest-mini img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+    }
+
+    .svg-stage {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 6px 0 4px;
+    }
+
+    .tree-svg {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      overflow: visible;
+    }
+
+    .star-topper {
+      transform-origin: 170px 44px;
+      animation: starBeat 2.8s ease-in-out infinite;
+    }
+
+    @keyframes starBeat {
+      0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 8px rgba(255, 217, 102, 0.85)); }
+      50% { transform: scale(1.1) rotate(6deg); filter: drop-shadow(0 0 18px rgba(255, 217, 102, 1)); }
+    }
+
+    .ornament-dot {
+      animation: ornamentTwinkle 2.6s ease-in-out infinite;
+    }
+
+    .orn-2 { animation-delay: 0.5s; }
+    .orn-3 { animation-delay: 1.0s; }
+    .orn-4 { animation-delay: 1.5s; }
+    .orn-5 { animation-delay: 2.0s; }
+
+    @keyframes ornamentTwinkle {
+      0%, 100% { opacity: 0.72; }
+      50% { opacity: 1; }
+    }
+
+    .tree-canopy {
+      transform-origin: 170px 260px;
+      animation: gentleSway 6.5s ease-in-out infinite;
+    }
+
+    @keyframes gentleSway {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(0.9deg); }
+    }
+
+    .scene-footer {
+      margin-top: 8px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .scene-footer strong {
+      color: #ffffff;
+    }
+
+    /* Portal Access Strip */
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      animation: fadeUp 0.9s ease-out 0.3s both;
+    }
+
+    .section-heading h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .section-heading span {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 42px;
+      animation: fadeUp 0.9s ease-out 0.36s both;
+    }
+
+    .portal-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 22px;
+      border-radius: 20px;
+      background: var(--glass-bg);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(14px);
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      overflow: hidden;
+    }
+
+    .portal-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      opacity: 0.85;
+    }
+
+    .card-parent::before {
+      background: linear-gradient(90deg, #f4b942, #ffcf70);
+    }
+
+    .card-staff::before {
+      background: linear-gradient(90deg, #d63649, #ff7485);
+    }
+
+    .card-student::before {
+      background: linear-gradient(90deg, #1c8c5e, #4de0a3);
+    }
+
+    .portal-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(244, 185, 66, 0.42);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.36);
+    }
+
+    .portal-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 16px;
+    }
+
+    .icon-gold {
+      background: rgba(244, 185, 66, 0.16);
+      color: #ffd166;
+      border: 1px solid rgba(244, 185, 66, 0.32);
+    }
+
+    .icon-crimson {
+      background: rgba(214, 54, 73, 0.18);
+      color: #ff8593;
+      border: 1px solid rgba(214, 54, 73, 0.32);
+    }
+
+    .icon-emerald {
+      background: rgba(28, 140, 94, 0.2);
+      color: #62eba8;
+      border: 1px solid rgba(28, 140, 94, 0.36);
+    }
+
+    .portal-card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .portal-card p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .card-link-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-soft);
+    }
+
+    .portal-card:hover .card-link-row i {
+      transform: translateX(4px);
+    }
+
+    .card-link-row i {
+      transition: transform 0.2s ease;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .footer-blessing {
+      color: #ffe29a;
+      font-weight: 500;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .footer-links a {
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer-links a:hover {
+      color: var(--gold);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+
+      .portal-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-pill {
+        display: none;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .page-shell {
+        padding: 6px 16px 36px;
+      }
+
+      .top-nav {
+        padding: 10px 14px;
+        margin-bottom: 24px;
+      }
+
+      .brand-sub {
+        display: none;
+      }
+
+      .nav-login-btn {
+        padding: 8px 13px;
+        font-size: 12.5px;
+      }
+
+      .cta-row {
+        flex-direction: column;
+      }
+
+      .btn-cta-primary,
+      .btn-cta-secondary {
+        justify-content: center;
+        width: 100%;
+      }
+
+      .section-heading {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
 </head>
 <body>
-  <p>Redirecting to the portal&hellip; <a href="Login.html">Click here</a> if not redirected.</p>
+
+  <!-- Ambient Winter Glow Orbs -->
+  <div class="aurora-layer" aria-hidden="true">
+    <div class="aurora-orb orb-gold"></div>
+    <div class="aurora-orb orb-crimson"></div>
+    <div class="aurora-orb orb-emerald"></div>
+  </div>
+
+  <!-- Twinkling Starfield -->
+  <div class="starfield" id="starfield" aria-hidden="true"></div>
+
+  <!-- Smooth Snowfall Canvas -->
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <!-- Animated Christmas Fairy Lights String -->
+  <div class="lights-bar" aria-hidden="true">
+    <div class="lights-wire"></div>
+    <div class="bulb-unit"><span class="bulb-cap"></span><span class="bulb-glow bulb-gold"></span></div>
+    <div class="bulb-unit"><span class="bulb-cap"></span><span class="bulb-glow bulb-red"></span></div>
+    <div class="bulb-unit"><span class="bulb-cap"></span><span class="bulb-glow bulb-green"></span></div>
+    <div class="bulb-unit"><span class="bulb-cap"></span><span class="bulb-glow bulb-ice"></span></div>
+    <div class="bulb-unit"><span class="bulb-cap"></span><span class="bulb-glow bulb-gold"></span></div>
+    <div class="bulb-unit"><span class="bulb-cap"></span><span class="bulb-glow bulb-red"></span></div>
+    <div class="bulb-unit"><span class="bulb-cap"></span><span class="bulb-glow bulb-green"></span></div>
+    <div class="bulb-unit"><span class="bulb-cap"></span><span class="bulb-glow bulb-ice"></span></div>
+    <div class="bulb-unit"><span class="bulb-cap"></span><span class="bulb-glow bulb-gold"></span></div>
+    <div class="bulb-unit"><span class="bulb-cap"></span><span class="bulb-glow bulb-red"></span></div>
+    <div class="bulb-unit"><span class="bulb-cap"></span><span class="bulb-glow bulb-green"></span></div>
+    <div class="bulb-unit"><span class="bulb-cap"></span><span class="bulb-glow bulb-ice"></span></div>
+    <div class="bulb-unit"><span class="bulb-cap"></span><span class="bulb-glow bulb-gold"></span></div>
+    <div class="bulb-unit"><span class="bulb-cap"></span><span class="bulb-glow bulb-red"></span></div>
+    <div class="bulb-unit"><span class="bulb-cap"></span><span class="bulb-glow bulb-green"></span></div>
+    <div class="bulb-unit"><span class="bulb-cap"></span><span class="bulb-glow bulb-ice"></span></div>
+  </div>
+
+  <div class="page-shell">
+
+    <!-- Top Glass Navbar -->
+    <header class="top-nav">
+      <a href="Login.html" class="brand-link">
+        <div class="brand-crest" id="navLogoWrap">
+          <img id="navLogo" src="icon.png" alt="School Crest" />
+        </div>
+        <div class="brand-meta">
+          <div class="brand-title" id="navSchoolName">VICTORY SPRING SCHOOL</div>
+          <div class="brand-sub" id="navSchoolMotto">VICTORIA AD TENACISSIMOS PERTINET</div>
+        </div>
+      </a>
+
+      <div class="nav-actions">
+        <div class="nav-pill" id="navTermBadge">
+          <i class="fas fa-calendar-check"></i>
+          <span id="navTermText">School Portal</span>
+        </div>
+        <a href="Login.html" class="nav-login-btn">
+          <i class="fas fa-right-to-bracket"></i>
+          <span>Sign In</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Hero Showcase -->
+    <main>
+      <section class="hero-grid">
+        <div class="hero-copy">
+          <div class="season-badge">
+            <i class="fas fa-snowflake"></i>
+            <span>Season&rsquo;s Greetings &bull; Merry Christmas <span id="heroYear"></span></span>
+          </div>
+
+          <h1 class="hero-headline">
+            Celebrating Joy, Excellence &amp;
+            <span class="shimmer-gold">New Beginnings</span>
+          </h1>
+
+          <div class="school-motto-line">
+            <i class="fas fa-star"></i>
+            <span id="heroSchoolMotto">VICTORIA AD TENACISSIMOS PERTINET</span>
+          </div>
+
+          <p class="hero-desc">
+            Warm Christmas wishes from <strong id="heroSchoolName">Victory Spring School</strong> to all our wonderful pupils, parents, guardians, and educators. Access academic reports, fee statements, attendance, and learning tools anytime throughout the festive season.
+          </p>
+
+          <div class="cta-row">
+            <a href="Login.html" class="btn-cta-primary">
+              <i class="fas fa-user-shield"></i>
+              <span>Staff &amp; Parent Login</span>
+              <i class="fas fa-arrow-right"></i>
+            </a>
+            <a href="Login.html?tab=student" class="btn-cta-secondary">
+              <i class="fas fa-user-graduate"></i>
+              <span>Student Portal</span>
+            </a>
+          </div>
+
+          <div class="countdown-wrap" aria-live="polite">
+            <div class="countdown-label">
+              <i class="fas fa-gift"></i>
+              <span id="countdownTitle">Countdown to Christmas Day</span>
+            </div>
+            <div class="countdown-boxes" id="countdownBoxes">
+              <div class="cd-box">
+                <span class="cd-num" id="cdDays">--</span>
+                <span class="cd-unit">Days</span>
+              </div>
+              <div class="cd-box">
+                <span class="cd-num" id="cdHours">--</span>
+                <span class="cd-unit">Hours</span>
+              </div>
+              <div class="cd-box">
+                <span class="cd-num" id="cdMins">--</span>
+                <span class="cd-unit">Minutes</span>
+              </div>
+              <div class="cd-box">
+                <span class="cd-num" id="cdSecs">--</span>
+                <span class="cd-unit">Seconds</span>
+              </div>
+            </div>
+            <div class="cd-message" id="countdownBanner" style="display:none;"></div>
+          </div>
+        </div>
+
+        <!-- Animated Christmas Tree & Crest Scene Card -->
+        <aside class="scene-card" aria-label="Festive Christmas Greeting">
+          <div class="scene-header">
+            <div class="scene-tag">
+              <i class="fas fa-tree"></i>
+              <span>Winter Term Celebration</span>
+            </div>
+            <div class="scene-crest-mini">
+              <img id="cardLogo" src="icon.png" alt="School Logo" />
+            </div>
+          </div>
+
+          <div class="svg-stage">
+            <svg class="tree-svg" viewBox="0 0 340 310" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animated glowing Christmas tree with presents">
+              <defs>
+                <radialGradient id="treeHalo" cx="50%" cy="45%" r="50%">
+                  <stop offset="0%" stop-color="#ffd166" stop-opacity="0.34" />
+                  <stop offset="65%" stop-color="#1c8c5e" stop-opacity="0.14" />
+                  <stop offset="100%" stop-color="#071422" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="pineTop" x1="170" y1="62" x2="170" y2="145" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#35b87d" />
+                  <stop offset="100%" stop-color="#146342" />
+                </linearGradient>
+                <linearGradient id="pineMid" x1="170" y1="108" x2="170" y2="200" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#2ca66f" />
+                  <stop offset="100%" stop-color="#0f5336" />
+                </linearGradient>
+                <linearGradient id="pineBase" x1="170" y1="158" x2="170" y2="258" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#228e5d" />
+                  <stop offset="100%" stop-color="#0a3f29" />
+                </linearGradient>
+                <linearGradient id="goldStar" x1="150" y1="22" x2="190" y2="66" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#fff4bf" />
+                  <stop offset="50%" stop-color="#ffd166" />
+                  <stop offset="100%" stop-color="#e59a24" />
+                </linearGradient>
+              </defs>
+
+              <!-- Background Soft Halo & Snow Ground -->
+              <circle cx="170" cy="145" r="128" fill="url(#treeHalo)" />
+              <ellipse cx="170" cy="283" rx="135" ry="16" fill="rgba(220, 240, 255, 0.14)" />
+              <ellipse cx="170" cy="285" rx="95" ry="9" fill="rgba(255, 255, 255, 0.12)" />
+
+              <!-- Tree Trunk -->
+              <rect x="155" y="250" width="30" height="33" rx="4" fill="#6b4226" />
+              <rect x="155" y="250" width="12" height="33" rx="3" fill="#825332" />
+
+              <!-- Tree Canopy (Gently Swaying) -->
+              <g class="tree-canopy">
+                <!-- Bottom Tier -->
+                <path d="M170 156 L268 256 C268 256 225 266 170 266 C115 266 72 256 72 256 Z" fill="url(#pineBase)" />
+                <path d="M170 156 L268 256 C248 254 228 249 216 244 L170 174 Z" fill="rgba(255,255,255,0.06)" />
+
+                <!-- Middle Tier -->
+                <path d="M170 106 L246 196 C246 196 212 206 170 206 C128 206 94 196 94 196 Z" fill="url(#pineMid)" />
+
+                <!-- Top Tier -->
+                <path d="M170 58 L224 138 C224 138 198 146 170 146 C142 146 116 138 116 138 Z" fill="url(#pineTop)" />
+
+                <!-- Golden Tinsel Garlands -->
+                <path d="M134 118 Q170 136 208 118" stroke="#ffd166" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6" opacity="0.92" />
+                <path d="M112 174 Q170 198 228 172" stroke="#ffd166" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 7" opacity="0.92" />
+                <path d="M90 232 Q170 258 250 230" stroke="#ffd166" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8" opacity="0.92" />
+
+                <!-- Twinkling Ornaments -->
+                <circle class="ornament-dot" cx="152" cy="110" r="6" fill="#ff5c6c" />
+                <circle class="ornament-dot orn-2" cx="186" cy="122" r="5.5" fill="#ffd166" />
+                <circle class="ornament-dot orn-3" cx="136" cy="164" r="6.5" fill="#7ce0ff" />
+                <circle class="ornament-dot orn-4" cx="174" cy="162" r="7" fill="#ff5c6c" />
+                <circle class="ornament-dot orn-5" cx="204" cy="176" r="6" fill="#ffd166" />
+                <circle class="ornament-dot orn-2" cx="118" cy="222" r="7.5" fill="#ffd166" />
+                <circle class="ornament-dot orn-3" cx="160" cy="216" r="7" fill="#5ce8ad" />
+                <circle class="ornament-dot orn-4" cx="195" cy="228" r="7.5" fill="#ff5c6c" />
+                <circle class="ornament-dot orn-5" cx="228" cy="236" r="6.5" fill="#7ce0ff" />
+              </g>
+
+              <!-- Radiant Star Topper -->
+              <g class="star-topper">
+                <path d="M170 21 L176 37 L193 37 L179 47 L184 63 L170 53 L156 63 L161 47 L147 37 L164 37 Z" fill="url(#goldStar)" />
+                <circle cx="170" cy="44" r="4" fill="#ffffff" opacity="0.85" />
+              </g>
+
+              <!-- Gift Boxes Under the Tree -->
+              <g>
+                <!-- Left Crimson Present -->
+                <rect x="92" y="256" width="38" height="27" rx="4" fill="#d63649" />
+                <rect x="108" y="256" width="6" height="27" fill="#ffd166" />
+                <rect x="92" y="266" width="38" height="5" fill="#ffd166" />
+                <path d="M104 256 C100 248 111 249 111 256 C111 249 122 248 118 256" stroke="#ffd166" stroke-width="2.4" fill="none" />
+
+                <!-- Right Gold Present -->
+                <rect x="206" y="252" width="42" height="31" rx="4" fill="#f4b942" />
+                <rect x="224" y="252" width="6" height="31" fill="#d63649" />
+                <rect x="206" y="264" width="42" height="5" fill="#d63649" />
+                <path d="M220 252 C216 244 227 245 227 252 C227 245 238 244 234 252" stroke="#d63649" stroke-width="2.4" fill="none" />
+
+                <!-- Front Small Teal Present -->
+                <rect x="134" y="265" width="28" height="19" rx="3" fill="#1c8c5e" />
+                <rect x="145" y="265" width="5" height="19" fill="#fff1b8" />
+                <rect x="134" y="272" width="28" height="4" fill="#fff1b8" />
+              </g>
+            </svg>
+          </div>
+
+          <div class="scene-footer">
+            <span><strong>Peace &bull; Joy &bull; Wisdom</strong></span>
+            <span><i class="fas fa-shield-halved" style="color:#5ce8ad;"></i> Secure Academic Cloud</span>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Portal Quick Access Cards -->
+      <div class="section-heading">
+        <h2>Portal Access Directory</h2>
+        <span>Choose your workspace to sign in securely</span>
+      </div>
+
+      <section class="portal-grid" aria-label="Portal login options">
+        <a href="Login.html" class="portal-card card-parent">
+          <div>
+            <div class="portal-icon icon-gold">
+              <i class="fas fa-users"></i>
+            </div>
+            <h3>Parents &amp; Guardians</h3>
+            <p>View approved terminal report cards, check attendance records, download fee receipts, and stay informed.</p>
+          </div>
+          <div class="card-link-row">
+            <span>Parent Sign In</span>
+            <i class="fas fa-arrow-right"></i>
+          </div>
+        </a>
+
+        <a href="Login.html" class="portal-card card-staff">
+          <div>
+            <div class="portal-icon icon-crimson">
+              <i class="fas fa-chalkboard-user"></i>
+            </div>
+            <h3>Teachers &amp; Administration</h3>
+            <p>Enter continuous assessments, compile broadsheets, manage fees, and oversee academic term workflows.</p>
+          </div>
+          <div class="card-link-row">
+            <span>Staff Sign In</span>
+            <i class="fas fa-arrow-right"></i>
+          </div>
+        </a>
+
+        <a href="Login.html?tab=student" class="portal-card card-student">
+          <div>
+            <div class="portal-icon icon-emerald">
+              <i class="fas fa-graduation-cap"></i>
+            </div>
+            <h3>Students</h3>
+            <p>Sign in with your admission number to check published results, class schedules, and festive notices.</p>
+          </div>
+          <div class="card-link-row">
+            <span>Student Portal</span>
+            <i class="fas fa-arrow-right"></i>
+          </div>
+        </a>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div>
+        <div>&copy; <span id="copyYear"></span> <span id="footerSchoolName">Victory Spring School</span>. All rights reserved.</div>
+        <div id="schoolContactLine" style="margin-top:4px;opacity:0.85;"></div>
+      </div>
+      <div class="footer-blessing">
+        <i class="fas fa-holly-berry" style="color:#ff6b7a;margin-right:4px;"></i>
+        Wishing our school community a joyous Christmas &amp; prosperous New Year
+      </div>
+      <div class="footer-links">
+        <a href="Login.html">Staff &amp; Parent Login</a>
+        <a href="Login.html?tab=student">Student Login</a>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var now = new Date();
+      var currentYear = now.getFullYear();
+      document.getElementById('copyYear').textContent = currentYear;
+      document.getElementById('heroYear').textContent = currentYear;
+
+      /* Generate twinkling night sky stars */
+      var starfield = document.getElementById('starfield');
+      if (starfield) {
+        for (var s = 0; s < 36; s++) {
+          var star = document.createElement('span');
+          star.className = 'sky-star';
+          star.style.left = (Math.random() * 100).toFixed(2) + '%';
+          star.style.top = (Math.random() * 58).toFixed(2) + '%';
+          star.style.animationDelay = (Math.random() * 3.8).toFixed(2) + 's';
+          var sz = (1.5 + Math.random() * 2.2).toFixed(1) + 'px';
+          star.style.width = sz;
+          star.style.height = sz;
+          starfield.appendChild(star);
+        }
+      }
+
+      /* Live Christmas Countdown */
+      function updateCountdown() {
+        var today = new Date();
+        var yr = today.getFullYear();
+        var month = today.getMonth();
+        var day = today.getDate();
+
+        var boxesEl = document.getElementById('countdownBoxes');
+        var bannerEl = document.getElementById('countdownBanner');
+        var titleEl = document.getElementById('countdownTitle');
+
+        if (month === 11 && day === 25) {
+          titleEl.textContent = 'Holiday Celebration';
+          boxesEl.style.display = 'none';
+          bannerEl.style.display = 'block';
+          bannerEl.textContent = 'Merry Christmas! Wishing you peace, joy, and bright moments.';
+          return;
+        }
+
+        if (month === 11 && day > 25) {
+          titleEl.textContent = 'Festive Season Greetings';
+          boxesEl.style.display = 'none';
+          bannerEl.style.display = 'block';
+          bannerEl.textContent = 'Happy Holidays & Best Wishes for a Bright New Year ' + (yr + 1) + '!';
+          return;
+        }
+
+        var target = new Date(yr, 11, 25, 0, 0, 0);
+        var diffMs = target.getTime() - today.getTime();
+        if (diffMs < 0) diffMs = 0;
+
+        var totalSecs = Math.floor(diffMs / 1000);
+        var days = Math.floor(totalSecs / 86400);
+        var hours = Math.floor((totalSecs % 86400) / 3600);
+        var mins = Math.floor((totalSecs % 3600) / 60);
+        var secs = totalSecs % 60;
+
+        document.getElementById('cdDays').textContent = String(days).padStart(2, '0');
+        document.getElementById('cdHours').textContent = String(hours).padStart(2, '0');
+        document.getElementById('cdMins').textContent = String(mins).padStart(2, '0');
+        document.getElementById('cdSecs').textContent = String(secs).padStart(2, '0');
+      }
+
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      /* Smooth Multi-Depth Snowfall Canvas */
+      var canvas = document.getElementById('snowCanvas');
+      var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (canvas && canvas.getContext) {
+        var ctx = canvas.getContext('2d');
+        var flakes = [];
+        var flakeCount = window.innerWidth < 640 ? 42 : 78;
+
+        function resizeCanvas() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        }
+
+        function createFlake(startTop) {
+          var radius = 1.1 + Math.random() * 2.8;
+          return {
+            x: Math.random() * canvas.width,
+            y: startTop ? -10 : Math.random() * canvas.height,
+            r: radius,
+            vy: 0.45 + (radius * 0.32) + Math.random() * 0.45,
+            vx: (Math.random() - 0.5) * 0.45,
+            drift: Math.random() * Math.PI * 2,
+            alpha: 0.35 + Math.random() * 0.55
+          };
+        }
+
+        function initFlakes() {
+          flakes = [];
+          for (var i = 0; i < flakeCount; i++) {
+            flakes.push(createFlake(false));
+          }
+        }
+
+        function drawFrame() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (var i = 0; i < flakes.length; i++) {
+            var f = flakes[i];
+            f.drift += 0.015;
+            f.y += f.vy;
+            f.x += f.vx + Math.sin(f.drift) * 0.35;
+
+            if (f.y > canvas.height + 12) {
+              flakes[i] = createFlake(true);
+            } else if (f.x > canvas.width + 12) {
+              f.x = -8;
+            } else if (f.x < -12) {
+              f.x = canvas.width + 8;
+            }
+
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(240, 248, 255, ' + f.alpha + ')';
+            ctx.fill();
+          }
+
+          if (!prefersReduced) {
+            requestAnimationFrame(drawFrame);
+          }
+        }
+
+        resizeCanvas();
+        initFlakes();
+        window.addEventListener('resize', resizeCanvas);
+        drawFrame();
+      }
+
+      /* Load Live School Branding Safely */
+      function applySchoolBranding(res) {
+        if (!res || !res.success) return;
+        var name = res.school_name || 'VICTORY SPRING SCHOOL';
+        var motto = res.school_motto || 'VICTORIA AD TENACISSIMOS PERTINET';
+
+        document.title = name + ' \u2014 Merry Christmas & Portal';
+        document.getElementById('navSchoolName').textContent = name;
+        document.getElementById('heroSchoolName').textContent = name;
+        document.getElementById('footerSchoolName').textContent = name;
+
+        document.getElementById('navSchoolMotto').textContent = motto;
+        document.getElementById('heroSchoolMotto').textContent = motto;
+
+        if (res.school_logo_url) {
+          document.getElementById('navLogo').src = res.school_logo_url;
+          document.getElementById('cardLogo').src = res.school_logo_url;
+        }
+
+        if (res.current_term || res.current_session) {
+          var termLabel = [res.current_term, res.current_session].filter(Boolean).join(' \u2022 ');
+          document.getElementById('navTermText').textContent = termLabel;
+        }
+
+        var contactParts = [res.school_address, res.school_phone, res.school_email].filter(Boolean);
+        if (contactParts.length > 0) {
+          document.getElementById('schoolContactLine').textContent = contactParts.join(' \u2022 ');
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        if (typeof runBackendAction === 'function') {
+          runBackendAction('getPublicBranding', [])
+            .then(applySchoolBranding)
+            .catch(function () {});
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
