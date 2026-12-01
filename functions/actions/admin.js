@@ -3060,7 +3060,7 @@ module.exports = function(db, notificationsActions) {
         let isMontessori = false;
         let montessori = {};
         const lowerClass = String(student.className || "").toLowerCase();
-        if (lowerClass.includes("nursery") || lowerClass.includes("kg")) {
+        if (lowerClass.includes("nursery")) {
           isMontessori = true;
           const monSnap = await db.collection("montessoriRecords").where("studentId", "==", studentId).where("term", "==", term).where("session", "==", session).limit(1).get();
           if (!monSnap.empty) {

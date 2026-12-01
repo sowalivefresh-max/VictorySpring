@@ -712,7 +712,7 @@
         document.getElementById('planClass').value = myClass;
         
         var lowerClass = String(myClass).toLowerCase();
-        if (lowerClass.includes('nursery') || lowerClass.includes('kg')) {
+        if (lowerClass.includes('nursery')) {
           if(document.getElementById('nav-scores')) document.getElementById('nav-scores').style.display = 'none';
           if(document.getElementById('nav-traits')) document.getElementById('nav-traits').style.display = 'none';
           if(document.getElementById('nav-montessori')) document.getElementById('nav-montessori').style.display = 'block';
