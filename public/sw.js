@@ -1,4 +1,4 @@
-const CACHE_NAME = "vs-portal-cache-v3";
+const CACHE_NAME = "vs-portal-cache-v4";
 
 // Install event: skip waiting to activate immediately
 self.addEventListener("install", event => {
@@ -16,32 +16,24 @@ self.addEventListener("activate", event => {
           }
         })
       );
-    })
+    }).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-// Fetch event: Network-first strategy for dynamic Firebase data
+// Fetch event: Network-first strategy for same-origin GET requests
 self.addEventListener("fetch", event => {
-  // Only handle GET requests
-  if (event.request.method !== 'GET') {
+  if (event.request.method !== "GET") {
     return;
   }
-  
-  // Skip cross-origin requests or firebase API requests
+
   if (!event.request.url.startsWith(self.location.origin)) {
     return;
   }
 
-  var isAppShell = event.request.mode === "navigate" ||
-    event.request.url.endsWith("/manifest.json") ||
-    event.request.url.endsWith("/index.html") ||
-    event.request.url.endsWith("/Login.html");
-
+  // Use original event.request directly (Fetch spec forbids re-wrapping navigate requests)
   event.respondWith(
-    fetch(isAppShell ? new Request(event.request, { cache: "no-cache" }) : event.request)
+    fetch(event.request)
       .then(response => {
-        // Clone and cache the successful response
         if (response && response.status === 200) {
           const responseToCache = response.clone();
           caches.open(CACHE_NAME).then(cache => {
@@ -51,8 +43,13 @@ self.addEventListener("fetch", event => {
         return response;
       })
       .catch(() => {
-        // Fallback to cache if offline
-        return caches.match(event.request);
+        return caches.match(event.request, { ignoreSearch: true }).then(cached => {
+          if (cached) return cached;
+          if (event.request.mode === "navigate") {
+            return caches.match("/index.html");
+          }
+          return Response.error();
+        });
       })
   );
 });

@@ -10,23 +10,15 @@
 <script>
   (function () {
     try {
-      var isStandalone = (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: minimal-ui)').matches)) ||
-        window.navigator.standalone === true;
+      var isStandalone = (window.matchMedia && (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: minimal-ui)').matches ||
+        window.matchMedia('(display-mode: window-controls-overlay)').matches
+      )) || window.navigator.standalone === true;
       if (!isStandalone) return;
 
       var params = new URLSearchParams(window.location.search);
       if (params.has('tab') || params.has('from') || params.has('direct') || params.has('logout')) {
-        sessionStorage.setItem('vs_pwa_allow_login', '1');
-        return;
-      }
-
-      if (sessionStorage.getItem('vs_pwa_allow_login') === '1') {
-        return;
-      }
-
-      var ref = document.referrer || '';
-      if (ref && ref.indexOf(window.location.origin) === 0) {
-        sessionStorage.setItem('vs_pwa_allow_login', '1');
         return;
       }
 
@@ -161,8 +153,8 @@ body{font-family:'Inter',sans-serif;min-height:100vh;display:flex;align-items:ce
         <i class="fa fa-school" id="logoPlaceholder" style="font-size:32px;color:#0d1b2a;"></i>
         <span class="login-logo-text" id="logoText" style="display:none;">AA</span>
       </div>
-      <div class="login-school-name" id="schoolName">Loading...</div>
-      <div class="login-motto" id="schoolMotto">Excellence in Education</div>
+      <div class="login-school-name" id="schoolName">VICTORY SPRING SCHOOL</div>
+      <div class="login-motto" id="schoolMotto">VICTORIA AD TENACISSIMOS PERTINET</div>
       <div class="login-subtitle">School Management Portal</div>
       <div class="xmas-ribbon"><i class="fa fa-snowflake"></i> Season&rsquo;s Greetings &bull; Merry Christmas</div>
     </div>
@@ -284,8 +276,10 @@ body{font-family:'Inter',sans-serif;min-height:100vh;display:flex;align-items:ce
 // Load branding on page load
 document.getElementById('copyYear').textContent = new Date().getFullYear();
 
+document.getElementById('footerSchoolName').textContent = 'Victory Spring School';
 runBackendAction('getPublicBranding', [])
   .then(function(b) {
+    if (!b) return;
     if (b.school_name) {
       document.getElementById('schoolName').textContent = b.school_name;
       document.title = b.school_name + ' - School Portal';
