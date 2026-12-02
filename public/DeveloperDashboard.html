@@ -220,31 +220,6 @@
               </div>
             </div>
           </div>
-
-          <!-- Developer-Only One-Click Full Package Export -->
-          <div class="aa-card" id="dev-export-card"
-            style="display:none; margin-top:20px; border:1px solid rgba(240,165,0,0.45); background:linear-gradient(135deg,#0d1b2a 0%,#162d47 100%); color:#ffffff;">
-            <div class="aa-card-body"
-              style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;">
-              <div style="flex:1; min-width:260px;">
-                <div style="font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#f4b942; margin-bottom:4px;">
-                  <i class="fa fa-shield-alt"></i> Developer Data Portability &amp; Offboarding
-                </div>
-                <h3 style="margin:0 0 6px 0; font-size:18px; color:#ffffff; font-weight:700;">Export Whole Portal Package</h3>
-                <p style="margin:0; font-size:13px; color:#cbd5e1; line-height:1.5;">
-                  Download a complete archive containing all school records (students, parents, staff, historical grades &amp; Montessori reports, bills, payments, expenses, sickbay, inventory, and audit logs) formatted in structured <strong>JSON</strong>, Excel-ready <strong>CSV</strong>, and readable <strong>PDF</strong> ledgers.
-                </p>
-                <div id="dev-export-status" style="margin-top:8px; font-size:12px; color:#fde68a; display:none;"></div>
-              </div>
-              <div style="flex-shrink:0;">
-                <button type="button" id="btn-dev-export-main" class="aa-btn aa-btn-primary"
-                  style="padding:12px 20px; font-size:14px; font-weight:700; background:linear-gradient(135deg,#f4b942,#e09819); color:#0d1b2a; border:none;"
-                  onclick="exportWholePortalPackage(this)">
-                  <i class="fa fa-file-archive"></i> Export Whole Package (.zip)
-                </button>
-              </div>
-            </div>
-          </div>
         </div>
 
         <!-- TAB: Users -->
@@ -982,12 +957,13 @@
 
                   <div class="aa-form-group" style="margin-top:14px; padding-top:12px; border-top:1px dashed rgba(220,53,69,0.35);">
                     <label class="aa-label text-danger" style="color:#dc3545;">Full School Data Export Package</label>
-                    <button type="button" class="aa-btn aa-btn-outline w-100"
+                    <button type="button" id="btn-dev-export-main" class="aa-btn aa-btn-outline w-100"
                       style="border-color:#0d1b2a; color:#0d1b2a; background:#ffffff; font-weight:600;"
                       onclick="exportWholePortalPackage(this)">
                       <i class="fa fa-file-archive"></i> Export Whole Package (.zip — JSON, CSV &amp; PDFs)
                     </button>
                     <small class="text-muted" style="font-size:11px;">One-click ZIP download of all School Data across JSON, CSV spreadsheets, and PDF ledgers.</small>
+                    <div id="dev-export-status" style="margin-top:6px; font-size:12px; font-weight:600; color:#1e3a5f; display:none;"></div>
                   </div>
                 </div>
 
@@ -1816,8 +1792,6 @@
         if (AA.user.role === 'developer') {
           var devCtrl = document.getElementById('dev-controls');
           if (devCtrl) devCtrl.style.display = 'block';
-          var devExportCard = document.getElementById('dev-export-card');
-          if (devExportCard) devExportCard.style.display = 'block';
         }
 
         if (AA.settings.subscription_expiry) {
@@ -4866,7 +4840,7 @@
       function setExportProgress(msg) {
         if (statusEl) {
           statusEl.style.display = 'block';
-          statusEl.style.color = '#fde68a';
+          statusEl.style.color = '#1e3a5f';
           statusEl.textContent = msg;
         }
         if (mainBtn) {
@@ -4986,14 +4960,14 @@
         setTimeout(function () { window.URL.revokeObjectURL(url); }, 10000);
 
         if (statusEl) {
-          statusEl.style.color = '#86efac';
+          statusEl.style.color = '#166534';
           statusEl.textContent = 'Exported ' + fileName + ' (' + entries.length + ' files across JSON, CSV & PDF).';
         }
         showToast('Whole portal package exported (' + entries.length + ' files)!', 'success');
       } catch (err) {
         console.error('Developer export failed:', err);
         if (statusEl) {
-          statusEl.style.color = '#fca5a5';
+          statusEl.style.color = '#991b1b';
           statusEl.textContent = 'Export failed: ' + (err && err.message ? err.message : 'Unknown error');
         }
         showToast('Export failed: ' + (err && err.message ? err.message : 'Unknown error'), 'error');
