@@ -1,4 +1,4 @@
-const CACHE_NAME = "vs-portal-cache-v2";
+const CACHE_NAME = "vs-portal-cache-v3";
 
 // Install event: skip waiting to activate immediately
 self.addEventListener("install", event => {
@@ -33,8 +33,13 @@ self.addEventListener("fetch", event => {
     return;
   }
 
+  var isAppShell = event.request.mode === "navigate" ||
+    event.request.url.endsWith("/manifest.json") ||
+    event.request.url.endsWith("/index.html") ||
+    event.request.url.endsWith("/Login.html");
+
   event.respondWith(
-    fetch(event.request)
+    fetch(isAppShell ? new Request(event.request, { cache: "no-cache" }) : event.request)
       .then(response => {
         // Clone and cache the successful response
         if (response && response.status === 200) {

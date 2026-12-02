@@ -7,6 +7,33 @@
     <link rel="apple-touch-icon" href="icon.png" />
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+  (function () {
+    try {
+      var isStandalone = (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: minimal-ui)').matches)) ||
+        window.navigator.standalone === true;
+      if (!isStandalone) return;
+
+      var params = new URLSearchParams(window.location.search);
+      if (params.has('tab') || params.has('from') || params.has('direct') || params.has('logout')) {
+        sessionStorage.setItem('vs_pwa_allow_login', '1');
+        return;
+      }
+
+      if (sessionStorage.getItem('vs_pwa_allow_login') === '1') {
+        return;
+      }
+
+      var ref = document.referrer || '';
+      if (ref && ref.indexOf(window.location.origin) === 0) {
+        sessionStorage.setItem('vs_pwa_allow_login', '1');
+        return;
+      }
+
+      window.location.replace('index.html');
+    } catch (e) {}
+  })();
+</script>
 <title>Victory Spring N&P School Portal - Login</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">

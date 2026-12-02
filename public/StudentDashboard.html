@@ -250,12 +250,12 @@ var _cbtQuestions=[],_cbtAnswers={},_cbtIdx=0,_cbtAttemptId=null,_cbtTimer=null,
 (function init(){
   var params=new URLSearchParams(window.location.search);
   AA.token=params.get('token');
-  if(!AA.token){window.location.href='Login.html';return;}
+  if(!AA.token){try{sessionStorage.setItem('vs_pwa_allow_login','1');}catch(e){}window.location.href='Login.html?from=session';return;}
   runBackendAction('getCurrentUser',[AA.token]).then(function(r){
-    if(!r.success||r.role!=='student'){window.location.href='Login.html';return;}
+    if(!r.success||r.role!=='student'){try{sessionStorage.setItem('vs_pwa_allow_login','1');}catch(e){}window.location.href='Login.html?from=session';return;}
     AA.user=r.user;AA.settings=r.settings||{};
     applyBranding();updateUserUI();loadAll();
-  }).catch(function(){window.location.href='Login.html';});
+  }).catch(function(){try{sessionStorage.setItem('vs_pwa_allow_login','1');}catch(e){}window.location.href='Login.html?from=session';});
 })();
 
 function applyBranding(){
@@ -610,10 +610,10 @@ function doChangePasswordDash(){
   runBackendAction('studentChangePassword',[AA.token,cur,nw]).then(function(r){
     btn.disabled=false;btn.innerHTML='<i class="fa fa-shield-alt"></i> Change Password';
     msg.textContent=r.message||(r.success?'Password changed!':'Error.');msg.style.color=r.success?'#4ade80':'#fca5a5';msg.style.display='block';
-    if(r.success)setTimeout(function(){window.location.href='Login.html';},2000);
+    if(r.success)setTimeout(function(){try{sessionStorage.setItem('vs_pwa_allow_login','1');}catch(e){}window.location.href='Login.html?from=logout';},2000);
   }).catch(function(){btn.disabled=false;btn.innerHTML='<i class="fa fa-shield-alt"></i> Change Password';msg.textContent='Connection error.';msg.style.color='#fca5a5';msg.style.display='block';});
 }
-function doLogout(){runBackendAction('logoutUser',[AA.token]).finally(function(){window.location.href='Login.html';});}
+function doLogout(){runBackendAction('logoutUser',[AA.token]).finally(function(){try{sessionStorage.setItem('vs_pwa_allow_login','1');}catch(e){}window.location.href='Login.html?from=logout';});}
 function escHtml(s){if(s===null||s===undefined)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
 function handleCBTBlur() {
@@ -624,11 +624,13 @@ function handleCBTBlur() {
       alert("Anti-Cheat Warning: You have been logged out because the quiz window lost focus (e.g. minimized or switched tabs). Your progress has been saved.");
       localStorage.removeItem('token');
       sessionStorage.removeItem('token');
-      window.location.href = "Login.html";
+      try{sessionStorage.setItem('vs_pwa_allow_login','1');}catch(e){}
+      window.location.href = "Login.html?from=logout";
     }).catch(function() {
       localStorage.removeItem('token');
       sessionStorage.removeItem('token');
-      window.location.href = "Login.html";
+      try{sessionStorage.setItem('vs_pwa_allow_login','1');}catch(e){}
+      window.location.href = "Login.html?from=logout";
     });
   }
 }

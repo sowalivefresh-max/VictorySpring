@@ -1,9 +1,10 @@
 {
+  "id": "/",
   "name": "Victory Spring Portal",
   "short_name": "VictorySpring",
   "description": "School Management Portal for Victory Spring",
-  "scope": "./",
-  "start_url": "./index.html",
+  "scope": "/",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#06111e",
   "theme_color": "#071422",

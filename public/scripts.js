@@ -29,8 +29,9 @@ var AA = {
     this.token = params.get('token');
 
     if (!this.token) {
-      // No token ΓåÆ go to login
-      window.location.href = 'Login.html';
+      // No token -> go to login
+      try { sessionStorage.setItem('vs_pwa_allow_login', '1'); } catch(e) {}
+      window.location.href = 'Login.html?from=session';
       return;
     }
     this.loadCurrentUser();
@@ -281,7 +282,8 @@ var AA = {
     if (this.token) {
       runBackendAction('logoutUser', [this.token]).catch(function(){});
     }
-    window.location.href = 'Login.html';
+    try { sessionStorage.setItem('vs_pwa_allow_login', '1'); } catch(e) {}
+    window.location.href = 'Login.html?from=logout';
   },
 
   showPortalLockScreen: function(customMessage) {
@@ -290,7 +292,7 @@ var AA = {
       '<i class="fa fa-lock" style="font-size:64px;margin-bottom:20px;"></i>' +
       '<h1 style="margin:0 0 15px 0;font-size:32px;">Portal Locked</h1>' +
       '<p style="font-size:18px;max-width:600px;line-height:1.5;">' + AA.escapeHTML(msg) + '</p>' +
-      '<a href="Login.html" style="margin-top:30px;padding:10px 20px;background:#721c24;color:#fff;text-decoration:none;border-radius:4px;">Back to Login</a>' +
+      '<a href="Login.html?from=lock" style="margin-top:30px;padding:10px 20px;background:#721c24;color:#fff;text-decoration:none;border-radius:4px;">Back to Login</a>' +
       '</div>';
   },
 
