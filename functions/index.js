@@ -89,6 +89,8 @@ async function requireRole(req, res, next) {
 
       if (action.startsWith("admin")) {
         isAllowed = adminRoles.includes(role);
+      } else if (action.startsWith("dev")) {
+        isAllowed = role === "developer";
       } else if (action.startsWith("teacher")) {
         isAllowed = teacherRoles.includes(role);
       } else if (action.startsWith("parent")) {
@@ -608,6 +610,10 @@ app.post("/api", async (req, res) => {
       case "teacherGenerateLessonPlanPDF":
         // Allow teachers and principals
         return requireRole(req, res, () => teacherActions.teacherGenerateLessonPlanPDF(req, res));
+
+      // --- DEVELOPER-ONLY ACTIONS ---
+      case "devExportFullPortalData":
+        return requireRole(req, res, () => adminActions.devExportFullPortalData(req, res));
 
       // --- TEACHER ACTIONS ---
       case "teacherGetMySubjects":

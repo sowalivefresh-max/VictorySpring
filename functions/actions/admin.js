@@ -3878,6 +3878,110 @@ module.exports = function(db, notificationsActions) {
       } catch (err) {
         return res.json({ success: false, message: err.message });
       }
+    },
+
+    devExportFullPortalData: async (req, res) => {
+      try {
+        if (!req.session || req.session.role !== "developer") {
+          return res.status(403).json({ success: false, message: "Forbidden: Developer role required." });
+        }
+
+        const SENSITIVE_KEYS = new Set([
+          "password",
+          "passwordHash",
+          "portalPasswordHash",
+          "salt",
+          "resetToken",
+          "token"
+        ]);
+        const MAX_INLINE_DATA_URL_CHARS = 750000;
+
+        function sanitizeValue(val, keyName, depth) {
+          if (val === null || val === undefined) return val;
+          if (depth > 12) return null;
+          if (typeof val.toDate === "function") {
+            return val.toDate().toISOString();
+          }
+          if (val instanceof Date) {
+            return val.toISOString();
+          }
+          if (typeof val === "string") {
+            if (val.length > MAX_INLINE_DATA_URL_CHARS && keyName !== "school_logo_url") {
+              return `[OMITTED_LARGE_STRING length=${val.length}]`;
+            }
+            return val;
+          }
+          if (Array.isArray(val)) {
+            return val.map(item => sanitizeValue(item, "", depth + 1));
+          }
+          if (typeof val === "object") {
+            if (typeof val._seconds === "number" && typeof val._nanoseconds === "number" && Object.keys(val).length === 2) {
+              return new Date(val._seconds * 1000).toISOString();
+            }
+            const out = {};
+            for (const k of Object.keys(val)) {
+              if (SENSITIVE_KEYS.has(k)) continue;
+              out[k] = sanitizeValue(val[k], k, depth + 1);
+            }
+            return out;
+          }
+          return val;
+        }
+
+        const colRefs = await db.listCollections();
+        const excludedCols = new Set(["sessions"]);
+        const targetColRefs = colRefs
+          .filter(c => !excludedCols.has(c.id))
+          .sort((a, b) => a.id.localeCompare(b.id));
+
+        const collections = {};
+        const counts = {};
+
+        await Promise.all(
+          targetColRefs.map(async colRef => {
+            const snap = await colRef.get();
+            const docs = snap.docs.map(doc => ({
+              id: doc.id,
+              ...sanitizeValue(doc.data(), "", 0)
+            }));
+            collections[colRef.id] = docs;
+            counts[colRef.id] = docs.length;
+          })
+        );
+
+        const settingsList = Array.isArray(collections.settings) ? collections.settings : [];
+        const globalDoc = settingsList.find(d => d.id === "global") || {};
+        const exportedAt = new Date().toISOString();
+
+        await db.collection("audit_logs").add({
+          timestamp: exportedAt,
+          userId: req.session.userId || "developer",
+          userName: req.session.fullName || "Developer",
+          action: "FULL_PORTAL_EXPORT",
+          details: `Exported complete portal package (${targetColRefs.length} collections).`
+        });
+
+        return res.json({
+          success: true,
+          message: "Complete portal export prepared.",
+          data: {
+            exportedAt,
+            schoolName: globalDoc.school_name || "Victory Spring School",
+            schoolEmail: globalDoc.school_email || "",
+            schoolPhone: globalDoc.school_phone || "",
+            schoolAddress: globalDoc.school_address || "",
+            currentTerm: globalDoc.current_term || "",
+            currentSession: globalDoc.current_session || "",
+            subscriptionPlan: globalDoc.subscription_plan || "deluxe",
+            collectionOrder: targetColRefs.map(c => c.id),
+            counts,
+            collections
+          }
+        });
+      } catch (err) {
+        console.error("devExportFullPortalData error:", err);
+        return res.json({ success: false, message: "Export failed: " + err.message });
+      }
     }
   };
 };
